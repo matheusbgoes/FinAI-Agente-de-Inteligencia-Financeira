@@ -1,0 +1,19 @@
+# Ambiente Virtual
+venv/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Streamlit logs e config
+.streamlit/
+static/
+
+# Ficheiros do Sistema
+.DS_Store
+Thumbs.db
+
+# Segurança (caso uses ficheiros de ambiente)
+.env
