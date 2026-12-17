@@ -1,30 +1,43 @@
-# 🏦 FinAI - Agente Inteligente de Educação Financeira
+# FinAI — Agente de Inteligência Financeira (RAG & LLMs)
 
-O **FinAI** é um assistente virtual especializado em investimentos brasileiros, desenvolvido para o desafio de projeto da **DIO**. Ele utiliza o modelo de última geração **Gemini 3 Flash** para transformar dúvidas complexas em respostas simples e didáticas.
+Assistente conversacional em **Python + Streamlit** integrado à API do **Google Gemini**, utilizando **RAG (Retrieval-Augmented Generation)** sobre uma base de conhecimento local (`base_conhecimento.txt`) para responder dúvidas sobre investimentos brasileiros (Selic, CDB, IPCA, Tesouro Direto) com menor risco de alucinação.
 
-## 🚀 Funcionalidades Principais
-- **Consultoria Educacional:** Explicações sobre Selic, CDB, IPCA e Tesouro Direto.
-- **RAG (Retrieval-Augmented Generation):** Respostas baseadas numa base de conhecimento local específica (`base_conhecimento.txt`).
-- **Interface Intuitiva:** Chat amigável desenvolvido com Streamlit.
+## Arquitetura do Fluxo
 
-## 🛠️ Tecnologias
+```mermaid
+flowchart LR
+    U[Usuário / Streamlit UI] --> Q[Pergunta em Chat]
+    B[(base_conhecimento.txt)] --> P[System Instruction / Contexto RAG]
+    Q --> G[Google Gemini API]
+    P --> G
+    G --> R[Resposta Fundamentada]
+    R --> U
+```
+
+## Stack
+
 - **Linguagem:** Python 3.10+
-- **IA:** Google Gemini 3 Flash (via Google AI Studio)
-- **Interface:** Streamlit
-- **Bibliotecas:** `google-generativeai`, `os`
+- **LLM & Prompting:** Google Gemini (`google-generativeai`) + System Instructions com contexto RAG
+- **Interface:** Streamlit (`st.chat_message`, `st.session_state`)
 
-## 📦 Como Instalar e Rodar
-1. Clone este repositório e acesse a pasta do projeto:
-   ```bash
-   git clone https://github.com/matheusbgoes/FinAI-Agente-de-Inteligencia-Financeira.git
-   cd FinAI-Agente-de-Inteligencia-Financeira
-   ```
-2. Instale as dependências (`streamlit` e `google-generativeai`):
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Configure sua chave de API do Google AI Studio (Gemini) na variável `CHAVE_API` em `app.py` (conforme indicado no comentário do arquivo; atualmente não lê variável de ambiente).
-4. Execute a aplicação com o Streamlit:
-   ```bash
-   streamlit run app.py
-   ```
+## Estrutura do Projeto
+
+- `app.py` — Aplicação Streamlit, validação de `GEMINI_API_KEY`, carga da base de conhecimento e loop de chat
+- `base_conhecimento.txt` — Base textual de referência utilizada como contexto RAG
+- `requirements.txt` — Dependências (`streamlit`, `google-generativeai`)
+- `.env.example` — Modelo de variável de ambiente necessária
+
+## Como Executar Localmente
+
+```bash
+git clone https://github.com/matheusbgoes/FinAI-Agente-de-Inteligencia-Financeira.git
+cd FinAI-Agente-de-Inteligencia-Financeira
+pip install -r requirements.txt
+```
+
+Configure sua chave da Google AI Studio na variável de ambiente `GEMINI_API_KEY` (PowerShell / Bash):
+
+```powershell
+$env:GEMINI_API_KEY="sua_chave_aqui"
+streamlit run app.py
+```
