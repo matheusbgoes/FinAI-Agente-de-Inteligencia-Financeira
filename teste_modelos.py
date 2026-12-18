@@ -1,13 +1,16 @@
+import os
 import google.generativeai as genai
 
-# Substitua pela sua chave
-CHAVE_API = "A# Insira sua chave API do Google AI Studio aqui"
-genai.configure(api_key=CHAVE_API)
+api_key = os.getenv("GEMINI_API_KEY", "").strip()
+if not api_key:
+    raise RuntimeError("Defina a variável de ambiente GEMINI_API_KEY antes de executar.")
+
+genai.configure(api_key=api_key)
 
 print("Listando modelos disponíveis para sua chave:")
 try:
     for m in genai.list_models():
-        if 'generateContent' in m.supported_generation_methods:
+        if "generateContent" in m.supported_generation_methods:
             print(f"- {m.name}")
-except Exception as e:
-    print(f"Erro ao listar: {e}")
+except Exception as exc:
+    print(f"Erro ao listar modelos: {type(exc).__name__}")

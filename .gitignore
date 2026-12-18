@@ -17,3 +17,7 @@ Thumbs.db
 
 # Segurança (caso uses ficheiros de ambiente)
 .env
+.env.*
+!.env.example
+*.key
+*.pem
