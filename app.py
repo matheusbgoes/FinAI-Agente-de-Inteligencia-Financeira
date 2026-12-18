@@ -8,8 +8,13 @@ st.set_page_config(page_title="FinAI - Agente Financeiro", page_icon="💰", lay
 diretorio_atual = os.path.dirname(os.path.abspath(__file__))
 caminho_base = os.path.join(diretorio_atual, "base_conhecimento.txt")
 
-# --- 2. CONFIGURAÇÃO DA API VIA VARIÁVEL DE AMBIENTE ---
+# --- 2. CONFIGURAÇÃO DA API VIA VARIÁVEL DE AMBIENTE / STREAMLIT SECRETS ---
 api_key = os.getenv("GEMINI_API_KEY", "").strip()
+if not api_key:
+    try:
+        api_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
+    except Exception:
+        api_key = ""
 if not api_key:
     st.warning("Configure a variável de ambiente `GEMINI_API_KEY` antes de iniciar o chat.")
     st.stop()
@@ -25,16 +30,25 @@ except FileNotFoundError:
     contexto_financeiro = "Base de dados indisponível."
 
 # --- 4. CONFIGURAR O AGENTE ---
-try:
-    model = genai.GenerativeModel(
-        model_name="gemini-3-flash-preview",
-        system_instruction=(
-            "Você é o FinAI, assistente financeiro educacional. "
-            f"Responda priorizando a base de conhecimento a seguir: {contexto_financeiro}"
-        ),
-    )
-except Exception:
-    model = genai.GenerativeModel(model_name="gemini-3-flash")
+system_prompt = (
+    "Você é o FinAI, assistente financeiro educacional. "
+    f"Responda priorizando a base de conhecimento a seguir: {contexto_financeiro}"
+)
+MODEL_CANDIDATES = ("gemini-3-flash-preview", "gemini-2.5-flash")
+
+
+def generate_with_fallback(prompt: str) -> str:
+    last_error = None
+    for model_name in MODEL_CANDIDATES:
+        try:
+            model = genai.GenerativeModel(
+                model_name=model_name,
+                system_instruction=system_prompt,
+            )
+            return model.generate_content(prompt).text
+        except Exception as exc:
+            last_error = exc
+    raise last_error
 
 # --- 5. INTERFACE VISUAL (STREAMLIT) ---
 st.markdown(
@@ -65,8 +79,7 @@ if pergunta := st.chat_input("Ex: Qual a vantagem do Tesouro Selic?"):
     with st.chat_message("assistant"):
         try:
             with st.spinner("Consultando base financeira..."):
-                resposta = model.generate_content(pergunta)
-                texto_resposta = resposta.text
+                texto_resposta = generate_with_fallback(pergunta)
                 st.markdown(texto_resposta)
                 st.session_state.mensagens.append({"role": "assistant", "content": texto_resposta})
         except Exception as e:
